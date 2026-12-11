@@ -23,7 +23,7 @@ proyek-estimasi-biaya-asuransi/
 ├── app/
 │   ├── main.py                 API FastAPI (endpoint /predict, /health) dan penyaji halaman web
 │   ├── model/
-│   │   └── model_biaya_asuransi.joblib   model hasil Google Colab (letakkan di sini)
+│   │   └── model_biaya_asuransi.joblib   model hasil Google Colab
 │   └── static/
 │       ├── index.html          antarmuka pengguna (Vue 3)
 │       ├── app.js              logika antarmuka
@@ -55,9 +55,9 @@ Prasyarat: Python 3.10 atau lebih baru.
    pip install -r requirements.txt
    ```
 
-3. Samakan versi scikit-learn dengan versi yang dipakai di Google Colab (dicetak oleh Cell 12), misalnya:
+3. Samakan versi scikit-learn dengan versi yang dipakai di Google Colab, misalnya:
    ```
-   pip install scikit-learn==VERSI_DARI_COLAB
+   pip install scikit-learn==1.6.1
    ```
 
 4. Jalankan aplikasi:
