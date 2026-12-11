@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estimasi Biaya Asuransi Kesehatan</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1>Estimasi Biaya Asuransi Kesehatan</h1>
+      <p>Prediksi biaya medis tahunan nasabah berdasarkan profilnya menggunakan Machine Learning.</p>
+    </header>
+
+    <main class="konten">
+      <section class="kartu">
+        <h2>Data Nasabah</h2>
+        <form @submit.prevent="hitung" novalidate>
+          <div class="baris">
+            <label>
+              Umur (tahun)
+              <input type="number" v-model.number="form.age" min="18" max="64" step="1" required>
+              <small>Rentang 18 sampai 64</small>
+            </label>
+            <label>
+              Jenis kelamin
+              <select v-model="form.sex">
+                <option value="female">Perempuan</option>
+                <option value="male">Laki-laki</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="baris">
+            <label>
+              BMI (indeks massa tubuh)
+              <input type="number" v-model.number="form.bmi" min="15" max="54" step="0.1" required>
+              <small>Rentang 15 sampai 54. Kategori: {{ kategoriBmi }}</small>
+            </label>
+            <label>
+              Jumlah anak tanggungan
+              <input type="number" v-model.number="form.children" min="0" max="5" step="1" required>
+              <small>Rentang 0 sampai 5</small>
+            </label>
+          </div>
+
+          <div class="baris">
+            <label>
+              Perokok
+              <select v-model="form.smoker">
+                <option value="no">Bukan perokok</option>
+                <option value="yes">Perokok</option>
+              </select>
+            </label>
+            <label>
+              Wilayah
+              <select v-model="form.region">
+                <option value="northeast">Northeast</option>
+                <option value="northwest">Northwest</option>
+                <option value="southeast">Southeast</option>
+                <option value="southwest">Southwest</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="tombol">
+            <button type="submit" class="utama" :disabled="memuat">
+              {{ memuat ? "Menghitung..." : "Hitung Estimasi" }}
+            </button>
+            <button type="button" class="sekunder" @click="reset" :disabled="memuat">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="kartu hasil">
+        <h2>Hasil Estimasi</h2>
+
+        <p v-if="pesanError" class="galat">{{ pesanError }}</p>
+
+        <div v-else-if="hasil" class="isi-hasil">
+          <p class="label">Estimasi biaya medis per tahun</p>
+          <p class="angka">USD {{ formatAngka(hasil.estimasi_biaya_usd) }}</p>
+
+          <div class="rupiah">
+            <label>
+              Kurs ilustrasi (Rp per 1 USD)
+              <input type="number" v-model.number="kurs" min="1" step="100">
+            </label>
+            <p class="angka-kecil">Setara sekitar {{ estimasiRupiah }}</p>
+          </div>
+
+          <ul class="ringkasan">
+            <li>Model: {{ hasil.nama_model }}</li>
+            <li>Status perokok: {{ form.smoker === "yes" ? "Perokok" : "Bukan perokok" }}</li>
+            <li>Kategori BMI: {{ kategoriBmi }}</li>
+          </ul>
+        </div>
+
+        <p v-else class="kosong">Isi data nasabah, lalu klik Hitung Estimasi untuk melihat hasilnya.</p>
+
+        <p class="catatan">
+          Hasil ini hanya estimasi dari model machine learning dan bukan keputusan akhir.
+          Data latih berasal dari Amerika Serikat (satuan USD) dan bersifat contoh.
+        </p>
+      </section>
+    </main>
+
+    <footer class="kaki">
+      Tugas Besar Machine Learning (Bagian 3) · Data: Kaggle Medical Cost Personal Datasets
+    </footer>
+  </div>
+
+  <script src="/static/vendor/vue.global.prod.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

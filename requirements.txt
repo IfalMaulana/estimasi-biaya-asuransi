@@ -1,0 +1,8 @@
+# Samakan versi scikit-learn dengan versi di Google Colab (lihat output Cell 12).
+# Contoh: scikit-learn==1.6.1
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pandas>=2.0
+numpy
+joblib
+scikit-learn

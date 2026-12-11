@@ -1,0 +1,196 @@
+:root {
+  --warna-utama: #0f766e;
+  --warna-utama-gelap: #115e59;
+  --latar: #f1f5f9;
+  --kartu: #ffffff;
+  --teks: #0f172a;
+  --teks-redup: #475569;
+  --garis: #cbd5e1;
+  --bahaya: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--latar);
+  color: var(--teks);
+  line-height: 1.5;
+}
+
+.header {
+  background: linear-gradient(135deg, var(--warna-utama), var(--warna-utama-gelap));
+  color: #ffffff;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.header h1 {
+  margin: 0 0 6px;
+  font-size: 1.8rem;
+}
+
+.header p {
+  margin: 0;
+  opacity: 0.9;
+}
+
+.konten {
+  max-width: 980px;
+  margin: 24px auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
+}
+
+.kartu {
+  background: var(--kartu);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.kartu h2 {
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+}
+
+.baris {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+small {
+  font-weight: 400;
+  color: var(--teks-redup);
+}
+
+input,
+select {
+  padding: 10px 12px;
+  font-size: 1rem;
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--teks);
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid var(--warna-utama);
+  border-color: var(--warna-utama);
+}
+
+.tombol {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+button {
+  padding: 11px 18px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button.utama {
+  background: var(--warna-utama);
+  color: #ffffff;
+  flex: 1;
+}
+
+button.utama:hover:not(:disabled) {
+  background: var(--warna-utama-gelap);
+}
+
+button.sekunder {
+  background: #ffffff;
+  border-color: var(--garis);
+  color: var(--teks);
+}
+
+.hasil .label {
+  margin: 0;
+  color: var(--teks-redup);
+}
+
+.hasil .angka {
+  margin: 4px 0 16px;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--warna-utama);
+}
+
+.rupiah {
+  border-top: 1px solid var(--garis);
+  padding-top: 14px;
+}
+
+.angka-kecil {
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+
+.ringkasan {
+  margin: 16px 0 0;
+  padding-left: 18px;
+  color: var(--teks-redup);
+  font-size: 0.92rem;
+}
+
+.kosong {
+  color: var(--teks-redup);
+}
+
+.galat {
+  color: var(--bahaya);
+  background: #fee2e2;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
+
+.catatan {
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--garis);
+  font-size: 0.82rem;
+  color: var(--teks-redup);
+}
+
+.kaki {
+  text-align: center;
+  padding: 20px 16px 32px;
+  font-size: 0.85rem;
+  color: var(--teks-redup);
+}
+
+@media (max-width: 800px) {
+  .konten {
+    grid-template-columns: 1fr;
+  }
+  .baris {
+    grid-template-columns: 1fr;
+  }
+}
