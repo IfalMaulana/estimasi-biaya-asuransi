@@ -1,6 +1,0 @@
-Letakkan file model hasil Google Colab di folder ini dengan nama:
-
-    model_biaya_asuransi.joblib
-
-File ini dihasilkan oleh Cell 12 pada notebook Bagian 2
-(joblib.dump(model_terbaik, "model_biaya_asuransi.joblib")).
