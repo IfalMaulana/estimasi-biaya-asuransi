@@ -37,7 +37,7 @@ proyek-estimasi-biaya-asuransi/
 
 Prasyarat: Python 3.10 atau lebih baru.
 
-1. Letakkan file model hasil Google Colab (Cell 12 pada notebook Bagian 2) di folder `app/model/`
+1. Letakkan file model hasil Google Colab di folder `app/model/`
    dengan nama `model_biaya_asuransi.joblib`.
 
 2. Buat dan aktifkan virtual environment, lalu pasang dependensi.
