@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Estimasi Biaya Asuransi Kesehatan</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏥</text></svg>">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -15,7 +16,14 @@
 
     <main class="konten">
       <section class="kartu">
-        <h2>Data Nasabah</h2>
+        <div class="kepala-kartu">
+          <h2>Data Nasabah</h2>
+          <div class="preset-grup">
+            <button type="button" class="chip" @click="isiContoh('sehat')">Contoh Sehat</button>
+            <button type="button" class="chip" @click="isiContoh('risiko')">Contoh Risiko Tinggi</button>
+          </div>
+        </div>
+
         <form @submit.prevent="hitung" novalidate>
           <div class="baris">
             <label>
@@ -32,17 +40,46 @@
             </label>
           </div>
 
-          <div class="baris">
-            <label>
-              BMI (indeks massa tubuh)
-              <input type="number" v-model.number="form.bmi" min="15" max="54" step="0.1" required>
-              <small>Rentang 15 sampai 54. Kategori: {{ kategoriBmi }}</small>
-            </label>
-            <label>
-              Jumlah anak tanggungan
-              <input type="number" v-model.number="form.children" min="0" max="5" step="1" required>
-              <small>Rentang 0 sampai 5</small>
-            </label>
+          <div class="kotak-bmi">
+            <div class="kepala-bmi">
+              <span>Input BMI</span>
+              <label class="toggle-bmi">
+                <input type="checkbox" v-model="pakaiKalkulatorBmi">
+                Hitung otomatis dari Tinggi &amp; Berat Badan
+              </label>
+            </div>
+
+            <div v-if="pakaiKalkulatorBmi" class="baris">
+              <label>
+                Tinggi badan (cm)
+                <input type="number" v-model.number="tinggiCm" min="100" max="230" step="1" @input="updateBmiOtomatis">
+              </label>
+              <label>
+                Berat badan (kg)
+                <input type="number" v-model.number="beratKg" min="30" max="200" step="0.5" @input="updateBmiOtomatis">
+              </label>
+            </div>
+
+            <div class="baris" style="margin-bottom: 0;">
+              <label>
+                BMI (indeks massa tubuh)
+                <input
+                  type="number"
+                  v-model.number="form.bmi"
+                  :readonly="pakaiKalkulatorBmi"
+                  min="15"
+                  max="54"
+                  step="0.1"
+                  required
+                >
+                <small>Rentang 15–54. Kategori: <strong>{{ kategoriBmi }}</strong></small>
+              </label>
+              <label>
+                Jumlah anak tanggungan
+                <input type="number" v-model.number="form.children" min="0" max="5" step="1" required>
+                <small>Rentang 0 sampai 5</small>
+              </label>
+            </div>
           </div>
 
           <div class="baris">
@@ -87,13 +124,30 @@
               Kurs ilustrasi (Rp per 1 USD)
               <input type="number" v-model.number="kurs" min="1" step="100">
             </label>
-            <p class="angka-kecil">Setara sekitar {{ estimasiRupiah }}</p>
+            <p class="angka-kecil">Setara sekitar {{ formatRupiah(estimasiRupiahTahunan) }} / tahun</p>
+            <p class="angka-bulanan">Atau sekitar {{ formatRupiah(estimasiRupiahBulanan) }} / bulan</p>
+          </div>
+
+          <div class="simulasi" v-if="adaSimulasiPenghematan">
+            <h3>Simulasi Penghematan (What-If)</h3>
+            <ul>
+              <li v-if="form.smoker === 'yes' && hematBerhentiMerokok > 0">
+                Jika <strong>berhenti merokok</strong>, estimasi turun menjadi
+                <strong>USD {{ formatAngka(hasil.estimasi_tanpa_rokok_usd) }}</strong>
+                (hemat {{ formatRupiah(hematBerhentiMerokok * kurs) }}/tahun).
+              </li>
+              <li v-if="form.bmi > 24.9 && hematBmiNormal > 0">
+                Jika <strong>BMI normal (22.0)</strong>, estimasi turun menjadi
+                <strong>USD {{ formatAngka(hasil.estimasi_bmi_normal_usd) }}</strong>
+                (hemat {{ formatRupiah(hematBmiNormal * kurs) }}/tahun).
+              </li>
+            </ul>
           </div>
 
           <ul class="ringkasan">
             <li>Model: {{ hasil.nama_model }}</li>
             <li>Status perokok: {{ form.smoker === "yes" ? "Perokok" : "Bukan perokok" }}</li>
-            <li>Kategori BMI: {{ kategoriBmi }}</li>
+            <li>Kategori BMI: {{ kategoriBmi }} ({{ form.bmi }})</li>
           </ul>
         </div>
 
@@ -105,6 +159,39 @@
         </p>
       </section>
     </main>
+
+    <section class="konten-riwayat" v-if="riwayat.length > 0">
+      <div class="kartu">
+        <div class="kepala-kartu">
+          <h2>Riwayat Simulasi Terakhir</h2>
+          <button type="button" class="chip bahaya" @click="hapusRiwayat">Hapus Riwayat</button>
+        </div>
+        <div class="tabel-bungkus">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Profil Singkat</th>
+                <th>BMI</th>
+                <th>Perokok</th>
+                <th>Estimasi (USD)</th>
+                <th>Estimasi (IDR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in riwayat" :key="item.id">
+                <td>{{ item.waktu }}</td>
+                <td>{{ item.age }} thn, {{ item.sex === 'male' ? 'L' : 'P' }}, {{ item.children }} anak</td>
+                <td>{{ item.bmi }}</td>
+                <td>{{ item.smoker === 'yes' ? 'Ya' : 'Tidak' }}</td>
+                <td><strong>USD {{ formatAngka(item.usd) }}</strong></td>
+                <td>{{ formatRupiah(item.usd * kurs) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
     <footer class="kaki">
       Tugas Besar Machine Learning (Bagian 3) · Data: Kaggle Medical Cost Personal Datasets

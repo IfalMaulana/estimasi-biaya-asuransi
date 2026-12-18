@@ -47,6 +47,12 @@ body {
   gap: 20px;
 }
 
+.konten-riwayat {
+  max-width: 980px;
+  margin: 0 auto 24px;
+  padding: 0 16px;
+}
+
 .kartu {
   background: var(--kartu);
   border-radius: 12px;
@@ -54,9 +60,46 @@ body {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
 }
 
+.kepala-kartu {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.kepala-kartu h2 {
+  margin: 0;
+}
+
 .kartu h2 {
   margin: 0 0 16px;
   font-size: 1.15rem;
+}
+
+.preset-grup {
+  display: flex;
+  gap: 6px;
+}
+
+button.chip {
+  padding: 5px 10px;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--garis);
+  background: #f8fafc;
+  color: var(--teks);
+}
+
+button.chip:hover {
+  background: #e2e8f0;
+}
+
+button.chip.bahaya {
+  color: var(--bahaya);
+  border-color: #fecaca;
+  background: #fef2f2;
 }
 
 .baris {
@@ -64,6 +107,34 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   margin-bottom: 14px;
+}
+
+.kotak-bmi {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.kepala-bmi {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--teks-redup);
+}
+
+.toggle-bmi {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 label {
@@ -87,6 +158,11 @@ select {
   border-radius: 8px;
   background: #ffffff;
   color: var(--teks);
+}
+
+input[readonly] {
+  background: #e2e8f0;
+  color: var(--teks-redup);
 }
 
 input:focus,
@@ -148,8 +224,34 @@ button.sekunder {
 }
 
 .angka-kecil {
-  margin: 10px 0 0;
+  margin: 10px 0 2px;
   font-weight: 600;
+}
+
+.angka-bulanan {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--teks-redup);
+}
+
+.simulasi {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  font-size: 0.88rem;
+}
+
+.simulasi h3 {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  color: var(--warna-utama-gelap);
+}
+
+.simulasi ul {
+  margin: 0;
+  padding-left: 18px;
 }
 
 .ringkasan {
@@ -177,6 +279,29 @@ button.sekunder {
   border-top: 1px solid var(--garis);
   font-size: 0.82rem;
   color: var(--teks-redup);
+}
+
+.tabel-bungkus {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+  background: #f8fafc;
+  color: var(--teks-redup);
+  font-weight: 600;
 }
 
 .kaki {

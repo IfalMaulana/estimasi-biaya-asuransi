@@ -17,7 +17,7 @@ app = FastAPI(
     title="Estimasi Biaya Asuransi Kesehatan",
     description="API untuk mengestimasi biaya medis nasabah asuransi kesehatan. "
                 "Model dilatih di Google Colab dan disimpan dalam format joblib.",
-    version="1.0.0",
+    version="1.1.0",
 )
 
 app.add_middleware(
@@ -41,6 +41,12 @@ def nama_model(mdl):
     return mdl.__class__.__name__
 
 
+def hitung_prediksi_tunggal(mdl, payload: dict) -> float:
+    baris = pd.DataFrame([payload])
+    nilai = float(mdl.predict(baris)[0])
+    return round(max(nilai, 0.0), 2)
+
+
 model = muat_model()
 
 
@@ -57,8 +63,14 @@ class DataNasabah(BaseModel):
     model_config = {
         "json_schema_extra": {
             "examples": [
-                {"age": 35, "sex": "male", "bmi": 27.5, "children": 2,
-                 "smoker": "no", "region": "southeast"}
+                {
+                    "age": 35,
+                    "sex": "male",
+                    "bmi": 27.5,
+                    "children": 2,
+                    "smoker": "no",
+                    "region": "southeast",
+                }
             ]
         }
     }
@@ -66,6 +78,8 @@ class DataNasabah(BaseModel):
 
 class HasilPrediksi(BaseModel):
     estimasi_biaya_usd: float
+    estimasi_tanpa_rokok_usd: float
+    estimasi_bmi_normal_usd: float
     nama_model: str
 
 
@@ -82,14 +96,29 @@ def prediksi(data: DataNasabah):
             detail="Model belum ditemukan. Letakkan file model_biaya_asuransi.joblib di folder app/model/.",
         )
 
-    baris = pd.DataFrame([data.model_dump()])
+    payload = data.model_dump()
     try:
-        hasil = float(model.predict(baris)[0])
+        hasil_utama = hitung_prediksi_tunggal(model, payload)
+
+        # Simulasi jika bukan perokok
+        payload_non_smoker = {**payload, "smoker": "no"}
+        hasil_non_smoker = (
+            hasil_utama
+            if payload["smoker"] == "no"
+            else hitung_prediksi_tunggal(model, payload_non_smoker)
+        )
+
+        # Simulasi jika BMI berada di titik ideal (22.0)
+        payload_bmi_normal = {**payload, "bmi": 22.0}
+        hasil_bmi_normal = hitung_prediksi_tunggal(model, payload_bmi_normal)
+
     except Exception as galat:
         raise HTTPException(status_code=500, detail=f"Prediksi gagal: {galat}")
 
     return HasilPrediksi(
-        estimasi_biaya_usd=round(max(hasil, 0.0), 2),
+        estimasi_biaya_usd=hasil_utama,
+        estimasi_tanpa_rokok_usd=hasil_non_smoker,
+        estimasi_bmi_normal_usd=hasil_bmi_normal,
         nama_model=nama_model(model),
     )
 
